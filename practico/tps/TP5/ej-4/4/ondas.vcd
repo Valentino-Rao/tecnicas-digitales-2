@@ -1,0 +1,230 @@
+$date
+	Mon Oct 05 17:54:58 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_ejercicio_4 $end
+$var wire 4 ! flags [3:0] $end
+$var wire 4 " dataout [3:0] $end
+$var reg 1 # clk $end
+$var reg 16 $ control [15:0] $end
+$var reg 4 % datain [3:0] $end
+$scope module dut $end
+$var wire 1 # clk $end
+$var wire 16 & control [15:0] $end
+$var wire 4 ' datain [3:0] $end
+$var wire 4 ( dataout [3:0] $end
+$var wire 4 ) mux_D_out [3:0] $end
+$var wire 4 * func_out [3:0] $end
+$var wire 4 + flags [3:0] $end
+$var wire 4 , bus_B [3:0] $end
+$var wire 4 - bus_A [3:0] $end
+$var wire 1 . Z $end
+$var wire 1 / V $end
+$var wire 1 0 N_flag $end
+$var wire 1 1 MD_select $end
+$var wire 1 2 Load_Enable $end
+$var wire 3 3 H_sel [2:0] $end
+$var wire 4 4 F_sel [3:0] $end
+$var wire 3 5 D_sel [2:0] $end
+$var wire 1 6 C $end
+$var wire 3 7 B_sel [2:0] $end
+$var wire 3 8 A_sel [2:0] $end
+$var reg 5 9 FS [4:0] $end
+$scope module func_unit $end
+$var wire 1 6 C $end
+$var wire 5 : FS [4:0] $end
+$var wire 4 ; shifter_out [3:0] $end
+$var wire 4 < alu_out [3:0] $end
+$var wire 1 = alu_cout $end
+$var wire 1 > MF_select $end
+$var wire 3 ? H_sel [2:0] $end
+$var wire 4 @ F_out [3:0] $end
+$var wire 4 A B [3:0] $end
+$var wire 3 B ALU_S [2:0] $end
+$var wire 1 C ALU_Cin $end
+$var wire 4 D A [3:0] $end
+$var reg 1 0 N_flag $end
+$var reg 1 / V $end
+$var reg 1 . Z $end
+$scope module arithmetic_logic_unit $end
+$var wire 1 C Cin $end
+$var wire 3 E S [2:0] $end
+$var wire 4 F B [3:0] $end
+$var wire 4 G A [3:0] $end
+$var reg 1 = Cout $end
+$var reg 4 H F [3:0] $end
+$var reg 4 I Y [3:0] $end
+$var reg 5 J temp_F [4:0] $end
+$upscope $end
+$scope module shift_unit $end
+$var wire 3 K H [2:0] $end
+$var wire 4 L D [3:0] $end
+$var reg 4 M Y [3:0] $end
+$upscope $end
+$upscope $end
+$scope module reg_file $end
+$var wire 3 N A1 [2:0] $end
+$var wire 3 O A2 [2:0] $end
+$var wire 3 P A3 [2:0] $end
+$var wire 4 Q D3 [3:0] $end
+$var wire 1 # clk $end
+$var wire 1 2 we3 $end
+$var wire 4 R D2 [3:0] $end
+$var wire 4 S D1 [3:0] $end
+$scope begin $ivl_for_loop0 $end
+$var integer 32 T i [31:0] $end
+$upscope $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b1000 T
+b0 S
+b0 R
+b101 Q
+b1 P
+b0 O
+b0 N
+b0 M
+b0 L
+b0 K
+b0 J
+b0 I
+b0 H
+b0 G
+b0 F
+b0 E
+b0 D
+0C
+b0 B
+b0 A
+b0 @
+b0 ?
+0>
+0=
+b0 <
+b0 ;
+b0 :
+b0 9
+b0 8
+b0 7
+06
+b1 5
+b0 4
+b0 3
+12
+11
+00
+0/
+1.
+b0 -
+b0 ,
+b1 +
+b0 *
+b101 )
+b0 (
+b101 '
+b1000000 &
+b101 %
+b1000000 $
+0#
+b0 "
+b1 !
+$end
+#5000
+1#
+#10000
+b11 )
+b11 Q
+b10 5
+b10 P
+0#
+b11 %
+b11 '
+b10000000 $
+b10000000 &
+#15000
+1#
+#20000
+10
+b10 !
+b10 +
+0.
+b11 I
+b1000 )
+b1000 Q
+b1000 "
+b1000 (
+b1000 *
+b1000 @
+b10 B
+b10 E
+b10 ?
+b10 K
+01
+b1000 <
+b1000 H
+b1000 J
+b1 ;
+b1 M
+b100 9
+b100 :
+b11 ,
+b11 A
+b11 F
+b11 L
+b11 R
+b101 -
+b101 D
+b101 G
+b101 S
+b10 4
+b11 5
+b11 P
+b10 7
+b10 O
+b1 8
+b1 N
+0#
+b10011010001 $
+b10011010001 &
+#25000
+1#
+#30000
+b0 B
+b0 E
+b0 ?
+b0 K
+b0 I
+b0 ;
+b0 M
+b0 9
+b0 :
+02
+b0 ,
+b0 A
+b0 F
+b0 L
+b0 R
+b1000 -
+b1000 D
+b1000 G
+b1000 S
+b0 4
+b0 5
+b0 P
+b0 7
+b0 O
+b11 8
+b11 N
+0#
+b11 $
+b11 &
+#31000

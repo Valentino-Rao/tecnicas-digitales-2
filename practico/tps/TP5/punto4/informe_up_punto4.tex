@@ -1,0 +1,294 @@
+\documentclass{plantilla}
+
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{dblfloatfix}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% --- Configuración de Ahorro de Tinta (Light / Ink-Saving) ---
+\tcbset{
+    colback=white,
+    colframe=black!70,
+    boxrule=0.5pt,
+    arc=1.5pt,
+    left=5pt,
+    right=5pt,
+    top=4pt,
+    bottom=4pt
+}
+
+% --- Metadatos del Informe IEEE ---
+\titulo{Trabajo Práctico N.º 5: Unidad Procesadora (Punto 4)}
+\autores{Braida Agustín (404621) - Ernst Pedro (400624) - Polizze Tomás (400793) - Rao Valentino (402308)}
+\materia{Técnicas Digitales II}
+\comision{4R2}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================================
+% 1. DESCRIPCIÓN Y FUNCIONAMIENTO DE LA UNIDAD PROCESADORA Y SUS MÓDULOS
+% ============================================================================
+\section{Descripción de la Unidad Procesadora y sus Módulos}
+
+En cumplimiento con la consigna del Punto 4 de la guía de trabajos prácticos, se implementó en SystemVerilog la Unidad Procesadora (DataPath) con arquitectura tipo \textbf{Harvard}, caracterizada por mantener desacoplados el bus de direcciones (\textit{Address out}) y el bus de datos (\textit{Data out} y \textit{Data in}).
+
+La Fig.~\ref{fig:top_harvard} presenta el esquema en bloques del sistema desarrollado.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily\tiny,
+    block/.style={draw, rectangle, align=center, line width=0.5pt, fill=white},
+    mux/.style={draw, rectangle, minimum width=1.3cm, minimum height=0.55cm, align=center, line width=0.5pt, fill=white},
+    bus/.style={->, line width=0.7pt},
+    sig/.style={->, line width=0.4pt},
+    lbl/.style={fill=white, inner sep=0.7pt, font=\sffamily\tiny}
+]
+    % 1. Banco de Registros (RF)
+    \node[block, minimum width=3.3cm, minimum height=1.3cm] (rf) at (0, 0) {
+        \textbf{Banco de Registros}\\[1pt]
+        $2^m \times n$ ($R_0, R_1, R_2, R_3$)\\[5pt]
+    };
+    
+    % Puertos de control en RF (Izquierda)
+    \draw[sig] (-2.2, 0.38) node[left] {$Load$} -- (-1.65, 0.38);
+    \draw[sig] (-2.2, 0.0) node[left] {$DA[1:0]$} -- (-1.65, 0.0);
+    \draw[sig] (-2.2, -0.38) node[left] {$AA[1:0]$} -- (-1.65, -0.38);
+    
+    % Puerto de control en RF (Derecha)
+    \draw[sig] (2.2, -0.38) node[right] {$BA[1:0]$} -- (1.65, -0.38);
+    
+    % Etiquetas de puertos de salida dentro del RF
+    \node[above, font=\sffamily\tiny] at (-0.9, -0.62) {$A\_data$};
+    \node[above, font=\sffamily\tiny] at (0.9, -0.62) {$B\_data$};
+
+    % 2. MUX B (centro en 0.9, -1.45; top en -1.175, bottom en -1.725)
+    \node[mux] (muxb) at (0.9, -1.45) {\textbf{MUX B}};
+    \node[below right=0.5pt and 1pt, font=\tiny] at (muxb.north west) {$0$};
+    \node[below left=0.5pt and 1pt, font=\tiny] at (muxb.north east) {$1$};
+    
+    % Conexión B_data -> MUX B (puerto 0 en x = 0.65)
+    \draw[bus] (0.9, -0.65) -- (0.9, -0.95) -| (0.65, -1.175);
+    
+    % Conexión Const_IN -> MUX B (puerto 1 en x = 1.15)
+    \draw[bus] (2.2, -0.95) node[right] {$Const\_IN$} -| (1.15, -1.175);
+    \draw[sig] (2.2, -1.45) node[right] {$MB$} -- (muxb.east);
+
+    % 3. Unidad Funcional (FU) (top en -2.15, bottom en -3.45)
+    \node[block, minimum width=3.5cm, minimum height=1.3cm] (fu) at (0, -2.8) {
+        \textbf{Unidad Funcional (FU)}\\[1pt]
+        \textit{ALU $\parallel$ Shifter $\to$ MUX F}
+    };
+
+    % Conexión BUS A
+    \draw[bus] (-0.9, -0.65) -- (-0.9, -2.15);
+    \node[right, font=\sffamily\tiny] at (-0.85, -1.05) {$BUS\_A$};
+    % Ramal Address hacia la izquierda
+    \draw[bus] (-0.9, -1.45) -- (-2.2, -1.45) node[left, font=\sffamily\scriptsize\bfseries] {$Address$};
+
+    % Conexión BUS B (de muxb.south a fu.north)
+    \draw[bus] (muxb.south) -- (0.9, -2.15);
+    % Ramal Data_out hacia la derecha en y = -1.95
+    \draw[bus] (0.9, -1.95) -- (2.2, -1.95) node[right, font=\sffamily\scriptsize\bfseries] {$Data\_out$};
+    % Etiqueta BUS_B a la izquierda de la línea vertical
+    \node[left, font=\sffamily\tiny] at (0.85, -1.95) {$BUS\_B$};
+
+    % Entradas y salidas laterales de FU
+    \draw[sig] (-2.2, -2.45) node[left] {$FS[4:0]$} -- (-1.75, -2.45);
+    \draw[sig] (-1.75, -2.8) -- (-2.2, -2.8) node[left] {$V,\, C$};
+    \draw[sig] (-1.75, -3.15) -- (-2.2, -3.15) node[left] {$N,\, Z$};
+
+    % 4. MUX D (centro en 0, -4.05; top en -3.775, bottom en -4.325)
+    \node[mux] (muxd) at (0, -4.05) {\textbf{MUX D}};
+    \node[below right=0.5pt and 1pt, font=\tiny] at (muxd.north west) {$0$};
+    \node[below left=0.5pt and 1pt, font=\tiny] at (muxd.north east) {$1$};
+
+    % Salida F de FU a MUX D (puerto 0 en x = -0.3)
+    \draw[bus] (0, -3.45) -- (0, -3.62) -| (-0.3, -3.775);
+    \node[left, font=\sffamily\tiny] at (-0.05, -3.6) {$F$};
+
+    % Entrada Data_in a MUX D (puerto 1 en x = +0.3)
+    \draw[bus] (2.2, -3.62) node[right] {$Data\_in$} -| (0.3, -3.775);
+    \draw[sig] (-2.2, -4.05) node[left] {$MD$} -- (muxd.west);
+
+    % 5. Realimentación a D_data (bordeando limpiamente a x = -3.4 por fuera del texto)
+    \draw[bus] (muxd.south) -- (0, -4.55) -- (-3.4, -4.55) -- (-3.4, 0.95) -- (0, 0.95) -- (rf.north);
+    \node[above, font=\sffamily\tiny] at (-1.7, 0.95) {$D\_data$};
+\end{tikzpicture}
+\caption{Diagrama en bloques de la Unidad Procesadora Harvard.}
+\label{fig:top_harvard}
+\vspace{-0.6em}
+\end{figure}
+
+El sistema está integrado por los siguientes módulos:
+
+\subsection{Banco de Registros (\texttt{register\_file.sv})}
+Almacena 4 palabras de 4 bits ($R_0$ a $R_3$). Posee un decodificador 2 a 4 habilitado por $Load\_En$ para escribir sincrónicamente en el flanco ascendente de reloj sobre el registro indicado por $DA[1:0]$. Cuenta con dos multiplexores 4 a 1 que entregan en forma combinacional los operandos leídos según $AA[1:0]$ y $BA[1:0]$ hacia $A\_data$ y $B\_data$.
+
+\subsection{Multiplexor B (\texttt{MUX B})}
+Conmutador que selecciona el operando que circulará por el $BUS\_B$:
+\begin{equation}
+    BUS\_B = \begin{cases}
+        B\_data, & \text{si } MB = 0 \\
+        Constant\_IN, & \text{si } MB = 1
+    \end{cases}
+\end{equation}
+Este bus se conecta a la Unidad Funcional y se proyecta al exterior como \textit{Data out}.
+
+\begin{figure*}[!b]
+\centering
+\includegraphics[width=0.98\textwidth]{ondas_4_vector.pdf}
+\caption{Cronograma de simulación vectorial (GTKWave) con la ejecución de microoperaciones, carga de registros $R_0, R_1, R_2, R_3$, buses de datos y respuesta de las banderas individuales $V, C, N, Z$.}
+\label{fig:modelsim_wave}
+\vspace{-0.5em}
+\end{figure*}
+
+\subsection{Unidad Funcional (\texttt{function\_unit.sv})}
+Integra la ALU (\texttt{alu.sv}) y el desplazador (\texttt{shifter.sv}). Reciben los operandos $BUS\_A$ y $BUS\_B$ en paralelo:
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item \textbf{ALU:} Ejecuta operaciones aritméticas ($S_2=0$) mediante un sumador con acarreo propagado y complemento de $B$, u operaciones lógicas ($S_2=1$: AND, OR, XOR, NOT), gobernada por $FS[3:0] = \{S_2, S_1, S_0, C_{in}\}$.
+    \item \textbf{Shifter:} Ejecuta desplazamiento lógico a izquierda (SHL), derecha (SHR), transferencia o puesta a cero según $FS[1:0]$.
+    \item \textbf{MUX F:} Selecciona la salida de la ALU ($FS[4]=0$) o del Shifter ($FS[4]=1$).
+\end{itemize}
+
+\subsection[Banderas de Estado V, C, N, Z]{Banderas de Estado $\{V, C, N, Z\}$}
+Son generadas en la ALU:
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item \textbf{Z (Cero):} Activo en alto si la salida es cero ($Z = \overline{\bigvee F[i]}$).
+    \item \textbf{N (Negativo):} Bit de signo ($N = F[3]$).
+    \item \textbf{C (Acarreo):} Acarreo de salida ($C_4$) del sumador. En resta en Complemento a 2 ($A + \overline{B} + 1$), $C=1$ indica ausencia de préstamo ($A \ge B$).
+    \item \textbf{V (Desborde):} Desborde con signo ($V = C_4 \oplus C_3$).
+\end{itemize}
+
+\subsection{Multiplexor D (\texttt{MUX D})}
+Gobernado por $MD$, selecciona si el dato que se escribe en el banco proviene de la Unidad Funcional ($MD=0$) o de la memoria externa $Data\_in$ ($MD=1$).
+
+% ============================================================================
+% 2. PALABRA DE CONTROL
+% ============================================================================
+\section{Palabra de Control (14 bits)}
+
+La Unidad Procesadora es controlada ciclo a ciclo por una palabra de control de 14 bits:
+\begin{equation}
+\begin{aligned}
+    \text{Palabra} = \{ & Load\_En, DA[1:0], AA[1:0], \\
+                        & BA[1:0], MB, FS[4:0], MD \}
+\end{aligned}
+\end{equation}
+
+La Tabla~\ref{tab:fs} resume la decodificación del campo $FS[4:0]$.
+
+\begin{table}[!ht]
+\centering
+\caption{Decodificación de la Unidad Funcional ($FS[4:0]$).}
+\label{tab:fs}
+\tiny
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{cclp{3.2cm}}
+\toprule
+\textbf{Código $FS$} & \textbf{Unidad} & \textbf{Operación} & \textbf{Descripción} \\
+\midrule
+\texttt{00000} & ALU & $F = A$ & Transferencia directa de A \\
+\texttt{00001} & ALU & $F = A + 1$ & Incremento de A \\
+\texttt{00010} & ALU & $F = A + B$ & \textbf{Adición binaria ($C_{in}=0$)} \\
+\texttt{00011} & ALU & $F = A + B + 1$ & Adición con acarreo ($C_{in}=1$) \\
+\texttt{00100} & ALU & $F = A + \overline{B}$ & Suma con complemento a 1 \\
+\texttt{00101} & ALU & $F = A + \overline{B} + 1 = A - B$ & \textbf{Sustracción en Complemento a 2} \\
+\texttt{00110} & ALU & $F = A - 1$ & Decremento de A \\
+\texttt{00111} & ALU & $F = A$ & Transferencia de A \\
+\texttt{01000} & ALU & $F = A \land B$ & AND bit a bit \\
+\texttt{01010} & ALU & $F = A \lor B$ & OR bit a bit \\
+\texttt{01100} & ALU & $F = A \oplus B$ & XOR bit a bit \\
+\texttt{01110} & ALU & $F = \overline{A}$ & NOT bit a bit \\
+\midrule
+\texttt{10000} & Shifter & $F = B$ & Transferencia directa de B \\
+\texttt{10001} & Shifter & $F = \text{SHL}(B)$ & Desplazamiento a izquierda con $I_R=0$ \\
+\texttt{10010} & Shifter & $F = \text{SHR}(B)$ & Desplazamiento a derecha con $I_L=0$ \\
+\texttt{10011} & Shifter & $F = 4'b0000$ & Puesta a cero del bus \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+% ============================================================================
+% 3. VERIFICACIÓN Y OPERACIONES ARITMÉTICAS
+% ============================================================================
+\section{Verificación y Operaciones Aritméticas}
+
+En el banco de pruebas (\texttt{up\_tb.sv}) se cargaron datos de entrada y se ejecutaron las dos operaciones aritméticas requeridas:
+
+\subsection{Carga Inicial desde Memoria}
+Con $MD=1$ y $Load=1$, se cargaron $R_0 \leftarrow Data\_in = 5$ (\texttt{0x5}, palabra \texttt{0x2001}) y $R_1 \leftarrow Data\_in = 3$ (\texttt{0x3}, palabra \texttt{0x2801}).
+
+\subsection[Operación Aritmética 1: Adición]{Operación Aritmética 1: Adición ($R_2 \leftarrow R_0 + R_1$)}
+Se aplicó la palabra \texttt{0x3084} ($DA=2, AA=0, BA=1, MB=0, FS=\texttt{00010}, MD=0, Load=1$):
+\begin{equation}
+    R_2 \leftarrow 5 + 3 = 8 \quad (\texttt{0x8} = 1000_2)
+\end{equation}
+\textbf{Estado de Banderas:}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item $\mathbf{V = 1}$: Desborde en C2 ($+5$ y $+3$ suman $+8 \notin [-8, +7]$). $C_4 \oplus C_3 = 0 \oplus 1 = 1$.
+    \item $\mathbf{C = 0}$: Sin acarreo de salida ($C_4 = 0$).
+    \item $\mathbf{N = 1}$: Bit de signo negativo ($F[3] = 1$).
+    \item $\mathbf{Z = 0}$: Resultado no nulo ($F \ne 0$).
+\end{itemize}
+
+\subsection[Operación Aritmética 2: Sustracción]{Operación Aritmética 2: Sustracción ($R_3 \leftarrow R_2 - R_1$)}
+Se aplicó la palabra \texttt{0x3C8A} ($DA=3, AA=2, BA=1, MB=0, FS=\texttt{00101}, MD=0, Load=1$):
+\begin{equation}
+    R_3 \leftarrow 8 - 3 = 5 \quad (1000_2 + \overline{0011_2} + 1 = 0101_2)
+\end{equation}
+\textbf{Estado de Banderas:}
+\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]
+    \item $\mathbf{V = 1}$: Desborde con signo ($-8 - 3 = -11$). $C_4 \oplus C_3 = 1 \oplus 0 = 1$.
+    \item $\mathbf{C = 1}$: Acarreo $C_4 = 1$ (ausencia de préstamo, $8 \ge 3$).
+    \item $\mathbf{N = 0}$: Bit de signo positivo ($F[3] = 0$).
+    \item $\mathbf{Z = 0}$: Resultado no nulo ($F \ne 0$).
+\end{itemize}
+
+La Tabla~\ref{tab:test_summary} sintetiza el test completo.
+
+\begin{table}[!ht]
+\centering
+\caption{Secuencia de microoperaciones y banderas verificadas.}
+\label{tab:test_summary}
+\tiny
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{clccccccc}
+\toprule
+\textbf{Paso} & \textbf{Microoperación} & \textbf{Palabra} & \textbf{Dest.} & \textbf{Res.} & \textbf{V} & \textbf{C} & \textbf{N} & \textbf{Z} \\
+\midrule
+1 & $R_0 \leftarrow Data\_in$ & \texttt{0x2001} & $R_0$ & \textbf{5} & 0 & 0 & 0 & 0 \\
+2 & $R_1 \leftarrow Data\_in$ & \texttt{0x2801} & $R_1$ & \textbf{3} & 0 & 0 & 0 & 0 \\
+3 & $R_2 \leftarrow R_0 + R_1$ & \texttt{0x3084} & $R_2$ & \textbf{8} & \textbf{1} & \textbf{0} & \textbf{1} & \textbf{0} \\
+4 & $R_3 \leftarrow R_2 - R_1$ & \texttt{0x3C8A} & $R_3$ & \textbf{5} & \textbf{1} & \textbf{1} & \textbf{0} & \textbf{0} \\
+5 & $R_0 \leftarrow R_0 + 2$ & \texttt{0x2044} & $R_0$ & \textbf{7} & 1 & 0 & 1 & 0 \\
+6 & $R_1 \leftarrow \text{SHL}(R_1)$ & \texttt{0x28A2} & $R_1$ & \textbf{6} & 1 & 0 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\vspace{-0.6em}
+\end{table}
+
+% ============================================================================
+% 4. RESULTADOS DE LA SIMULACIÓN EN MODELSIM
+% ============================================================================
+\section{Resultados de la Simulación}
+
+En la Fig.~\ref{fig:modelsim_wave} se presenta el cronograma obtenido en ModelSim, donde se verifica:
+\begin{enumerate}[leftmargin=*, noitemsep, topsep=1pt]
+    \item Carga en $R_0 \leftarrow 5$ ($t=50\,\text{ns}$, \texttt{0x2001}) y en $R_1 \leftarrow 3$ ($t=70\,\text{ns}$, \texttt{0x2801}).
+    \item Suma ($t=90\,\text{ns}$, \texttt{0x3084}): $R_2 \leftarrow 8$, activando $V=1$ y $N=1$.
+    \item Resta ($t=110\,\text{ns}$, \texttt{0x3C8A}): $R_3 \leftarrow 5$, con $V=1$, $C=1$ y $N=0$.
+    \item Operaciones complementarias: suma con constante ($R_0 \leftarrow 7$ en $130\,\text{ns}$) y desplazamiento ($R_1 \leftarrow 6$ en $150\,\text{ns}$).
+\end{enumerate}
+
+\section{Conclusión}
+Se verificó el funcionamiento integral de la Unidad Procesadora Harvard en SystemVerilog, cumpliendo con la correcta decodificación de las palabras de control, el almacenamiento en el banco de registros y la activación exacta de las banderas de estado $\{V, C, N, Z\}$ ante operaciones aritméticas con desborde en Complemento a 2.
+
+\end{document}

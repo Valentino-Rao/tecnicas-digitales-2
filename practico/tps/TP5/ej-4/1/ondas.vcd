@@ -1,0 +1,103 @@
+$date
+	Mon Oct 05 15:16:15 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module ej_4_1_tb $end
+$var wire 8 ! F [7:0] $end
+$var wire 1 " Cout $end
+$var reg 8 # A [7:0] $end
+$var reg 8 $ B [7:0] $end
+$var reg 1 % Cin $end
+$var reg 3 & S [2:0] $end
+$var integer 32 ' errores [31:0] $end
+$scope module dut $end
+$var wire 8 ( A [7:0] $end
+$var wire 8 ) B [7:0] $end
+$var wire 1 % Cin $end
+$var wire 3 * S [2:0] $end
+$var reg 1 " Cout $end
+$var reg 8 + F [7:0] $end
+$var reg 8 , Y [7:0] $end
+$var reg 9 - temp_F [8:0] $end
+$upscope $end
+$scope task check $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b1010 -
+b0 ,
+b1010 +
+b0 *
+b11 )
+b1010 (
+b0 '
+b0 &
+0%
+b11 $
+b1010 #
+0"
+b1010 !
+$end
+#1000
+b1011 !
+b1011 +
+b1011 -
+1%
+#2000
+1"
+b111 !
+b111 +
+b100000111 -
+b11111100 ,
+b1 &
+b1 *
+#3000
+0"
+b1101 !
+b1101 +
+b1101 -
+b11 ,
+0%
+b10 &
+b10 *
+#4000
+1"
+b1001 !
+b1001 +
+b100001001 -
+b11111111 ,
+b11 &
+b11 *
+#5000
+b10 !
+b10 +
+0"
+b0 ,
+b100 &
+b100 *
+#6000
+b1011 !
+b1011 +
+b11111100 ,
+b101 &
+b101 *
+#7000
+b1001 !
+b1001 +
+b11 ,
+b110 &
+b110 *
+#8000
+b11110101 !
+b11110101 +
+b11111111 ,
+b111 &
+b111 *
+#9000
