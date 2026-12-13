@@ -1,0 +1,31 @@
+[*] GTKWave - TP8 Tecnicas Digitales II
+[timestart] 0
+@28
+tb_tp8.clk
+tb_tp8.reset
+@22
+tb_tp8.dut.PC[31:0]
+tb_tp8.dut.Instr[31:0]
+tb_tp8.dut.arm.ALUResult[31:0]
+tb_tp8.dut.arm.WriteData[31:0]
+@28
+tb_tp8.dut.MemWrite
+@22
+tb_tp8.dut.ReadData[31:0]
+@200
+-internas
+@22
+tb_tp8.dut.arm.dp.SrcA[31:0]
+tb_tp8.dut.arm.dp.WriteData[31:0]
+tb_tp8.dut.arm.dp.ShiftedB[31:0]
+tb_tp8.dut.arm.dp.SrcB[31:0]
+tb_tp8.dut.arm.ALUControl[2:0]
+@28
+tb_tp8.dut.arm.c.cl.Flags[3:0]
+tb_tp8.dut.arm.c.cl.CondEx
+tb_tp8.dut.arm.c.NoWrite
+tb_tp8.dut.arm.RegWrite
+tb_tp8.dut.arm.ByteLoad
+@22
+tb_tp8.dut.arm.dp.ReadDataExt[31:0]
+tb_tp8.dut.arm.dp.Result[31:0]

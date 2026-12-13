@@ -1,0 +1,14 @@
+[*] GTKWave - TP8 Tecnicas Digitales II
+[timestart] 0
+@28
+tb_parte1.clk
+tb_parte1.reset
+@22
+tb_parte1.dut.PC[31:0]
+tb_parte1.dut.Instr[31:0]
+tb_parte1.dut.arm.ALUResult[31:0]
+tb_parte1.dut.arm.WriteData[31:0]
+@28
+tb_parte1.dut.MemWrite
+@22
+tb_parte1.dut.ReadData[31:0]

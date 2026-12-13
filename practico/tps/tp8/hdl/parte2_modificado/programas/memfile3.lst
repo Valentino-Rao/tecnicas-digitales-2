@@ -1,0 +1,66 @@
+
+parte2_modificado/programas/memfile3.o:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000000 <MAIN>:
+   0:	e04f000f 	sub	r0, pc, pc
+   4:	e28010ff 	add	r1, r0, #255	@ 0xff
+   8:	e0812001 	add	r2, r1, r1
+   c:	e58020c4 	str	r2, [r0, #196]	@ 0xc4
+  10:	e221304d 	eor	r3, r1, #77	@ 0x4d
+  14:	e203401f 	and	r4, r3, #31
+  18:	e0835004 	add	r5, r3, r4
+  1c:	e5d56000 	ldrb	r6, [r5]
+  20:	e5d57001 	ldrb	r7, [r5, #1]
+  24:	e0808206 	add	r8, r0, r6, lsl #4
+  28:	e58080c8 	str	r8, [r0, #200]	@ 0xc8
+  2c:	e1809428 	orr	r9, r0, r8, lsr #8
+  30:	e58090cc 	str	r9, [r0, #204]	@ 0xcc
+  34:	e040a001 	sub	sl, r0, r1
+  38:	e080b24a 	add	fp, r0, sl, asr #4
+  3c:	e580b0d0 	str	fp, [r0, #208]	@ 0xd0
+  40:	e080c461 	add	ip, r0, r1, ror #8
+  44:	e580c0d4 	str	ip, [r0, #212]	@ 0xd4
+  48:	e1a0c101 	lsl	ip, r1, #2
+  4c:	e580c0d8 	str	ip, [r0, #216]	@ 0xd8
+  50:	e0219401 	eor	r9, r1, r1, lsl #8
+  54:	e58090dc 	str	r9, [r0, #220]	@ 0xdc
+  58:	e2809012 	add	r9, r0, #18
+  5c:	e280a034 	add	sl, r0, #52	@ 0x34
+  60:	e18a9409 	orr	r9, sl, r9, lsl #8
+  64:	e280a056 	add	sl, r0, #86	@ 0x56
+  68:	e18a9409 	orr	r9, sl, r9, lsl #8
+  6c:	e280a078 	add	sl, r0, #120	@ 0x78
+  70:	e18a9409 	orr	r9, sl, r9, lsl #8
+  74:	e58090e0 	str	r9, [r0, #224]	@ 0xe0
+  78:	e5d0b0e2 	ldrb	fp, [r0, #226]	@ 0xe2
+  7c:	e5d0c0e3 	ldrb	ip, [r0, #227]	@ 0xe3
+  80:	e08bb40c 	add	fp, fp, ip, lsl #8
+  84:	e580b0e4 	str	fp, [r0, #228]	@ 0xe4
+  88:	e590d0e0 	ldr	sp, [r0, #224]	@ 0xe0
+  8c:	e080d86d 	add	sp, r0, sp, ror #16
+  90:	e580d0e8 	str	sp, [r0, #232]	@ 0xe8
+  94:	e2802001 	add	r2, r0, #1
+  98:	e1560007 	cmp	r6, r7
+  9c:	c2822002 	addgt	r2, r2, #2
+  a0:	d2822004 	addle	r2, r2, #4
+  a4:	e1580206 	cmp	r8, r6, lsl #4
+  a8:	02822008 	addeq	r2, r2, #8
+  ac:	12822020 	addne	r2, r2, #32
+  b0:	e1570006 	cmp	r7, r6
+  b4:	b2822010 	addlt	r2, r2, #16
+  b8:	22822004 	addcs	r2, r2, #4
+  bc:	32822040 	addcc	r2, r2, #64	@ 0x40
+  c0:	42822080 	addmi	r2, r2, #128	@ 0x80
+  c4:	e58020ec 	str	r2, [r0, #236]	@ 0xec
+  c8:	e58000f0 	str	r0, [r0, #240]	@ 0xf0
+  cc:	e236e0fe 	eors	lr, r6, #254	@ 0xfe
+  d0:	0a000001 	beq	dc <FIN>
+  d4:	e5801064 	str	r1, [r0, #100]	@ 0x64
+  d8:	eaffffc8 	b	0 <MAIN>
+
+000000dc <FIN>:
+  dc:	e2803007 	add	r3, r0, #7
+  e0:	e5803064 	str	r3, [r0, #100]	@ 0x64

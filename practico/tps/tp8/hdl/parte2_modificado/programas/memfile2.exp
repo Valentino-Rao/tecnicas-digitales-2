@@ -1,0 +1,5 @@
+// escrituras esperadas de memfile2.asm (ejercicio de referencia)
+// direccion dato
+000000C4 000001FE
+00000080 000000FE
+FFFFFFFF

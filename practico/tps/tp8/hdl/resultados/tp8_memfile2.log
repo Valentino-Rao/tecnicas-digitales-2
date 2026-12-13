@@ -1,0 +1,24 @@
+WARNING: parte2_modificado/arm_single_tp8.sv:65: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh("...", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh("...", mem, start, stop);. Defaulting to 1364-2005 behavior.
+WARNING: parte2_modificado/arm_single_tp8.sv:65: $readmemh(parte2_modificado/programas/memfile2.dat): Not enough words in the file for the requested range [0:63].
+WARNING: parte2_modificado/tb_tp8.sv:43: $readmemh(parte2_modificado/programas/memfile2.exp): Not enough words in the file for the requested range [0:127].
+Programa: parte2_modificado/programas/memfile2.dat  (2 escrituras esperadas)
+VCD info: dumpfile resultados/tp8_memfile2.vcd opened for output.
+TRACE 1 1 00000000 e04f000f 00000008 00000008 0 1 00000000 0000 1 1 0 00000008 0 xxxxxxxx 00000000
+TRACE 2 1 00000000 e04f000f 00000008 00000008 0 1 00000000 0000 1 1 0 00000008 0 xxxxxxxx 00000000
+TRACE 3 0 00000000 e04f000f 00000008 00000008 0 1 00000000 0000 1 1 0 00000008 0 xxxxxxxx 00000000
+TRACE 4 0 00000004 e28010ff 00000000 000000ff 0 0 000000ff 0000 1 1 0 0000000c 0 xxxxxxxx 000000ff
+TRACE 5 0 00000008 e0812001 000000ff 000000ff 0 0 000001fe 0000 1 1 0 000000ff 0 xxxxxxxx 000001fe
+TRACE 6 0 0000000c e58020c4 00000000 000000c4 0 0 000000c4 0000 1 0 0 000001fe 1 xxxxxxxx xxxxxxxx
+OK     1: M[000000c4] <- 000001fe
+TRACE 7 0 00000010 e221304d 000000ff 0000004d 0 4 000000b2 0000 1 1 0 xxxxxxxx 0 xxxxxxxx 000000b2
+TRACE 8 0 00000014 e203401f 000000b2 0000001f 0 2 00000012 0000 1 1 0 0000001c 0 xxxxxxxx 00000012
+TRACE 9 0 00000018 e0835004 000000b2 00000012 0 0 000000c4 0000 1 1 0 00000012 0 000001fe 000000c4
+TRACE 10 0 0000001c e5d56000 000000c4 00000000 0 0 000000c4 0000 1 1 0 00000000 0 000001fe 000000fe
+TRACE 11 0 00000020 e5d57001 000000c4 00000001 0 0 000000c5 0000 1 1 0 000000ff 0 000001fe 00000001
+TRACE 12 0 00000024 e0560007 000000fe 00000001 0 1 000000fd 0000 1 1 0 00000001 0 xxxxxxxx 000000fd
+TRACE 13 0 00000028 bafffff4 00000030 ffffffd0 1 0 00000000 0010 0 0 0 00000012 0 xxxxxxxx 00000000
+TRACE 14 0 0000002c ca000001 00000034 00000004 1 0 00000038 0010 1 0 0 000000ff 0 xxxxxxxx 00000038
+OK     2: M[00000080] <- 000000fe
+Simulation succeeded
+TRACE 15 0 00000038 e584606e 00000012 0000006e 0 0 00000080 0010 1 0 0 000000fe 1 xxxxxxxx xxxxxxxx
+parte2_modificado/tb_tp8.sv:95: $finish called at 150000 (1ps)

@@ -1,0 +1,7 @@
+EJEMPLO a=ffffff01 sh=00 shamt5=4 -> y=fffff010
+EJEMPLO a=ffffff01 sh=01 shamt5=4 -> y=0ffffff0
+EJEMPLO a=ffffff01 sh=10 shamt5=4 -> y=fffffff0
+EJEMPLO a=ffffff01 sh=11 shamt5=4 -> y=1ffffff0
+128000 casos, 0 errores
+Shifter OK
+parte2_modificado/tb_shifter.sv:70: $finish called at 128004000 (1ps)

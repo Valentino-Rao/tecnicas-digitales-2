@@ -1,0 +1,24 @@
+
+parte2_modificado/programas/memfile2.o:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000000 <MAIN>:
+   0:	e04f000f 	sub	r0, pc, pc
+   4:	e28010ff 	add	r1, r0, #255	@ 0xff
+   8:	e0812001 	add	r2, r1, r1
+   c:	e58020c4 	str	r2, [r0, #196]	@ 0xc4
+  10:	e221304d 	eor	r3, r1, #77	@ 0x4d
+  14:	e203401f 	and	r4, r3, #31
+  18:	e0835004 	add	r5, r3, r4
+  1c:	e5d56000 	ldrb	r6, [r5]
+  20:	e5d57001 	ldrb	r7, [r5, #1]
+  24:	e0560007 	subs	r0, r6, r7
+  28:	bafffff4 	blt	0 <MAIN>
+  2c:	ca000001 	bgt	38 <HERE>
+  30:	e584106e 	str	r1, [r4, #110]	@ 0x6e
+  34:	eafffff1 	b	0 <MAIN>
+
+00000038 <HERE>:
+  38:	e584606e 	str	r6, [r4, #110]	@ 0x6e

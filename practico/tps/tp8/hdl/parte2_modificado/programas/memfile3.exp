@@ -1,0 +1,16 @@
+// escrituras esperadas de memfile3.asm (prueba de la catedra)
+// direccion dato          prueba
+000000C4 000001FE       // (1)  STR base
+000000C8 00000FE0       // (2)  LSL
+000000CC 0000000F       // (3)  LSR
+000000D0 FFFFFFF0       // (4)  ASR
+000000D4 FF000000       // (5)  ROR
+000000D8 000003FC       // (6)  LSL (MOV)
+000000DC 0000FFFF       // (7)  EOR con registro desplazado
+000000E0 12345678       // (8)  ORR + LSL
+000000E4 00001234       // (9)  LDRB bytes 2 y 3
+000000E8 56781234       // (10) LDR + ROR
+000000EC 000000DB       // (11) CMP + condiciones GT EQ LT CC MI
+000000F0 00000000       // (12) CMP no escribe R0
+00000064 00000007       // (13) EORS + BEQ, fin
+FFFFFFFF
