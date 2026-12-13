@@ -1,0 +1,11 @@
+# Libros y hojas de datos de referencia (no se publican)
+libros/
+
+# Salidas de compilacion
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
