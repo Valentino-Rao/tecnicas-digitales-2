@@ -6,8 +6,8 @@
  *   2. promedia las 16 lecturas de cada envolvente;
  *   3. pasa cada nivel a una escala logaritmica de 0..48 px (-40..0 dBFS);
  *   4. actualiza la retencion de pico (cae 1 px por ciclo);
- *   5. lee el pulsador (si la ISR aviso un flanco) y decide si fue un toque
- *      corto, una pulsacion larga o ruido;
+ *   5. lee el pulsador (si la ISR aviso un flanco): a la tercera lectura
+ *      seguida en bajo es un toque y cambia de vista; si no, fue ruido;
  *   6. arma el paquete y lo manda a xQueueAudio sin bloquearse.
  */
 #include "app.h"
@@ -40,8 +40,11 @@ static uint8_t cuentas_a_px(uint16_t c)
     return lo;
 }
 
-/* Pulsador: cuenta las lecturas en bajo desde que la ISR aviso.
- * Devuelve el evento que hay que mandarle a la tarea de pantalla. */
+/* Pulsador: cuenta las lecturas en bajo desde que la ISR aviso. A la
+ * tercera seguida cambia de vista en el momento, sin esperar a que lo
+ * suelten; mantenerlo apretado no hace nada mas. Recien cuando lo sueltan
+ * vuelve a habilitar la interrupcion.
+ * Devuelve BTN_TOQUE si cambio de vista. */
 static uint8_t leer_pulsador(void)
 {
     static uint8_t ciclos;
@@ -54,15 +57,12 @@ static uint8_t leer_pulsador(void)
         if (ciclos < 255u) {
             ciclos++;
         }
-        if (ciclos == BTN_LARGO_CICLOS) {
-            ev = BTN_LARGO;                 /* se avisa sin esperar a soltar */
-        }
-    } else {
-        if (ciclos >= BTN_MIN_CICLOS && ciclos < BTN_LARGO_CICLOS) {
-            ev = BTN_CORTO;
+        if (ciclos == BTN_MIN_CICLOS) {
+            ev = BTN_TOQUE;
             g_vista = (g_vista == VISTA_BARRAS) ? VISTA_AJUSTE : VISTA_BARRAS;
         }
-        /* con menos de 3 lecturas en bajo fue ruido: no se hace nada */
+    } else {
+        /* suelto: si fueron menos de 3 lecturas en bajo, fue ruido */
         ciclos = 0;
         g_btn_pendiente = 0;
         boton_rearmar();

@@ -11,9 +11,10 @@
  *   - Vista BARRAS: arriba los nombres y los dB de cada banda; abajo las
  *     3 barras de 48 px con la linea de pico.
  *   - Vista AJUSTE: cuantos dB sube o baja cada banda respecto de una
- *     referencia. Con un tono fijo del generador, una pulsacion larga fija
- *     la referencia (0 dB); despues, al girar cada pote se lee cuanto
- *     realza o corta esa banda (el diseno da de -15 a +15 dB).
+ *     referencia. Al entrar a la vista, el nivel de ese momento pasa a ser
+ *     la referencia (0 dB): con un tono fijo del generador y los potes al
+ *     medio, despues se lee cuanto realza o corta cada pote (el diseno da
+ *     de -15 a +15 dB). Para tomar otra referencia: salir y volver a entrar.
  *   - Con recorte, la primera fila se enciende con "RECORTE".
  *
  * Telemetria (115200 8N1), una linea CSV por paquete (50 por segundo):
@@ -158,8 +159,6 @@ static void encabezado(const AudioSpectrum_t *p)
     if (p->view_mode == VISTA_AJUSTE) {
         if (p->t_ms < s_aviso_hasta) {
             oled_texto(0, 1, "REFERENCIA FIJADA");
-        } else if (s_ref[0] == 0u) {
-            oled_texto(0, 1, "MANTENER: FIJAR 0 DB");
         } else {
             oled_texto(0, 1, "DB CONTRA LA REF");
         }
@@ -277,8 +276,9 @@ static void procesar(const AudioSpectrum_t *p)
         s_nivel[b] = (uint32_t)((int32_t)s_nivel[b] + (x - (int32_t)s_nivel[b]) / 8);
     }
 
-    /* Pulsacion larga en la vista de ajuste: el nivel actual pasa a ser 0 dB */
-    if (p->evento == BTN_LARGO && p->view_mode == VISTA_AJUSTE) {
+    /* Al entrar a la vista de ajuste, el nivel actual pasa a ser 0 dB.
+     * Para tomar otra referencia: salir y volver a entrar. */
+    if (p->evento == BTN_TOQUE && p->view_mode == VISTA_AJUSTE) {
         for (uint32_t b = 0; b < N_BANDAS; b++) {
             s_ref[b] = (s_nivel[b] != 0u) ? s_nivel[b] : 1u;
         }

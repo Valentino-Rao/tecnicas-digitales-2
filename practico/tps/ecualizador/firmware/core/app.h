@@ -21,16 +21,14 @@
 #define PRIO_AUDIO_ADC      2u
 #define PRIO_UI             1u
 
-/* Modos de pantalla (un toque corto del pulsador alterna) */
+/* Modos de pantalla (cada toque del pulsador alterna) */
 #define VISTA_BARRAS        0u
 #define VISTA_AJUSTE        1u
 
 /* Pulsador: se lee cada 20 ms en vTaskAudioADC */
-#define BTN_MIN_CICLOS      3u      /* >= 3 lecturas en bajo (40-60 ms): toque */
-#define BTN_LARGO_CICLOS    50u     /* 1 s apretado: pulsacion larga           */
+#define BTN_MIN_CICLOS      3u      /* 3 lecturas seguidas en bajo (40-60 ms): toque */
 #define BTN_NADA            0u
-#define BTN_CORTO           1u
-#define BTN_LARGO           2u
+#define BTN_TOQUE           1u
 
 /* Paquete que viaja por xQueueAudio (el del anteproyecto, con los
  * milivolts, la marca de tiempo y los contadores agregados para la
@@ -40,7 +38,7 @@ typedef struct {
     uint8_t  peak_lvl[N_BANDAS];    /* retencion de pico, cae 1 px/ciclo   */
     uint8_t  clip_flag;             /* 1: recorte (>2 W), 0: normal         */
     uint8_t  view_mode;             /* 0: barras, 1: ajuste                 */
-    uint8_t  evento;                /* BTN_LARGO: fijar la referencia       */
+    uint8_t  evento;                /* BTN_TOQUE: cambio de vista           */
     uint16_t mv[N_BANDAS];          /* tension de cada envolvente, en mV    */
     uint32_t t_ms;                  /* momento de la muestra                */
     uint16_t clip_eventos;          /* recortes detectados desde el arranque*/

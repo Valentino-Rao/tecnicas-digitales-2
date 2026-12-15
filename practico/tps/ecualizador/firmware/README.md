@@ -9,7 +9,7 @@ STM32F103C8 a 72 MHz, FreeRTOS V11.1, todo por registros (sin HAL).
 | `vTaskAudioADC` (prioridad 2) | Cada 20 ms exactos (`vTaskDelayUntil`) dispara una ráfaga del ADC por DMA: 16 barridos de PA0, PA1 y PA2. Promedia, pasa a una escala de 0 a 48 px (de −40 a 0 dBFS), actualiza la retención de pico (cae 1 px por ciclo) y manda el paquete a `xQueueAudio`. |
 | `vTaskUI` (prioridad 1) | Bloqueada en la cola. Por cada paquete manda una línea de telemetría por UART; vacía la cola y dibuja el último paquete en el OLED (unos 40 cuadros por segundo). |
 | `EXTI15_10` (PB12) | Comparador de recorte. Sube PB13 apenas entra, para medir el retardo con el osciloscopio, y guarda el momento. El aviso queda 300 ms en pantalla. |
-| `EXTI9_5` (PB5) | Pulsador MODO. La ISR solo deshabilita su línea y avisa; `vTaskAudioADC` lee el pin cada 20 ms y cuenta un toque si sigue en bajo al menos 3 lecturas (un pico de ruido no alcanza). Toque corto: alterna entre barras y ajuste. Pulsación larga (1 s) en la vista de ajuste: fija la referencia. |
+| `EXTI9_5` (PB5) | Pulsador MODO. La ISR solo deshabilita su línea y avisa; `vTaskAudioADC` lee el pin cada 20 ms y cuenta un toque si sigue en bajo al menos 3 lecturas (un pico de ruido no alcanza). Cada toque alterna entre barras y ajuste en el momento: no espera a que lo suelten, y mantenerlo apretado no hace nada más. |
 | `DMA1_Channel1` | Fin de la ráfaga del ADC: despierta a la tarea de adquisición. |
 | `DMA1_Channel4` | Transmisión de la telemetría por USART1 sin ocupar la CPU. |
 
@@ -36,7 +36,7 @@ El OLED azul-amarillo tiene las filas 0 a 15 amarillas y las 16 a 63 azules:
 - **Fila amarilla de arriba:** los nombres de las bandas; con recorte se enciende entera con "RECORTE".
 - **Fila amarilla de abajo:** el nivel de cada banda en dB.
 - **Zona azul, vista barras:** tres barras de 48 px con la línea de pico; marcas cada 10 dB a la izquierda.
-- **Vista ajuste:** cuántos dB sube o baja cada banda respecto de una referencia, con una barra centrada en 0 dB (marcas cada 5 dB, hasta ±15 dB). Se usa con un tono fijo del generador: una pulsación larga (1 s) toma el nivel de ese momento como 0 dB, y al girar cada pote se lee cuánto realza o corta esa banda. "SAT" indica que la envolvente llegó a 3,3 V (bajar el generador); "---", que la señal es demasiado chica para medir.
+- **Vista ajuste:** cuántos dB sube o baja cada banda respecto de una referencia, con una barra centrada en 0 dB (marcas cada 5 dB, hasta ±15 dB). Se usa con un tono fijo del generador: al entrar a la vista, el nivel de ese momento pasa a ser 0 dB, y al girar cada pote se lee cuánto realza o corta esa banda. Para tomar otra referencia, salir y volver a entrar (dos toques). "SAT" indica que la envolvente llegó a 3,3 V (bajar el generador); "---", que la señal es demasiado chica para medir.
 
 Si la imagen sale corrida o con basura en un costado, el módulo tiene un SH1106 en lugar de un SSD1306: compilar con `make OLED=SH1106`.
 
@@ -77,5 +77,5 @@ Desde WSL con el ST-Link pasado por `usbipd`: `make flash`.
 2. Abrí el puerto serie a 115200 (por ejemplo con PuTTY o el monitor de Arduino): tienen que llegar 50 líneas por segundo.
 3. Sin señal, las barras quedan en −40 dB. Con música, se mueven según cada banda.
 4. **Retardo del recorte (pide menos de 20 µs):** canal 1 del osciloscopio en la salida del comparador (U4 pin 1, OK; baja al recortar) o en PB12 (sube al recortar), canal 2 en PB13. Disparo en ese flanco del canal 1. La diferencia entre los dos flancos es el tiempo de atención de la interrupción.
-5. El pulsador MODO cambia entre barras y ajuste con un toque corto. Si cambia solo, medí PB5 (J5 pin 8) con el pulsador suelto: tiene que dar 3,3 V.
-6. **Ajuste:** con los potes al medio, poné el generador en el centro de una banda (50 Hz, 1 kHz o 10 kHz) con un nivel que deje la barra por la mitad. En la vista de ajuste, mantené el pulsador 1 s ("REFERENCIA FIJADA"). Girá el pote de esa banda: los extremos tienen que dar cerca de +15 y −15 dB.
+5. El pulsador MODO cambia entre barras y ajuste con cada toque, apenas se aprieta. Si cambia solo, medí PB5 (J5 pin 8) con el pulsador suelto: tiene que dar 3,3 V.
+6. **Ajuste:** con los potes al medio, poné el generador en el centro de una banda (50 Hz, 1 kHz o 10 kHz) con un nivel que deje la barra por la mitad. Entrá a la vista de ajuste: toma ese nivel como referencia ("REFERENCIA FIJADA"). Girá el pote de esa banda: los extremos tienen que dar cerca de +15 y −15 dB.
