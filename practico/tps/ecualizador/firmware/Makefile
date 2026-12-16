@@ -1,10 +1,3 @@
-# Firmware del ecualizador - Blue Pill (STM32F103C8) con FreeRTOS
-#
-#   make                 compila (SSD1306)
-#   make OLED=SH1106     compila para un OLED con controlador SH1106
-#   make flash           graba con ST-Link (OpenOCD)
-#   make flash-uart PORT=/dev/ttyUSB0   graba por el bootloader serie (BOOT0 = 1)
-
 PREFIX  = arm-none-eabi-
 CC      = $(PREFIX)gcc
 OBJCOPY = $(PREFIX)objcopy
@@ -33,6 +26,7 @@ SRCS = cmsis/startup_stm32f103xb.s \
        core/task_ui.c \
        drivers/adc_dma.c \
        drivers/uart_dma.c \
+       drivers/usb_cdc.c \
        drivers/oled.c \
        drivers/entradas.c \
        freertos/kernel/list.c \

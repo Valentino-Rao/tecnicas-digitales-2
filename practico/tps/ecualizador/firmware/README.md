@@ -12,6 +12,7 @@ STM32F103C8 a 72 MHz, FreeRTOS V11.1, todo por registros (sin HAL).
 | `EXTI9_5` (PB5) | Pulsador MODO. La ISR solo deshabilita su línea y avisa; `vTaskAudioADC` lee el pin cada 20 ms y cuenta un toque si sigue en bajo al menos 3 lecturas (un pico de ruido no alcanza). Cada toque alterna entre barras y ajuste en el momento: no espera a que lo suelten, y mantenerlo apretado no hace nada más. |
 | `DMA1_Channel1` | Fin de la ráfaga del ADC: despierta a la tarea de adquisición. |
 | `DMA1_Channel4` | Transmisión de la telemetría por USART1 sin ocupar la CPU. |
+| `USB_LP_CAN1_RX0` | USB de la Blue Pill como puerto serie virtual (CDC): la misma telemetría sale por el micro USB. |
 
 ## Pines (según la placa)
 
@@ -24,6 +25,7 @@ STM32F103C8 a 72 MHz, FreeRTOS V11.1, todo por registros (sin HAL).
 | PB5 | Pulsador MODO, activo en bajo, con el pull-up interno además de R41 | J5 pin 8 (SW1, R41, C27) |
 | PB6 / PB7 | I2C1 SCL / SDA del OLED | J7 |
 | PA9 / PA10 | USART1 TX / RX, 115200 8N1 | J8 |
+| PA11 / PA12 | USB D− / D+ (puerto COM virtual) | micro USB de la Blue Pill |
 | PC13 | LED de la Blue Pill: late 1 vez por segundo | — |
 | PB13 | Salida de depuración del recorte | pin libre de la Blue Pill |
 
@@ -42,7 +44,7 @@ Si la imagen sale corrida o con basura en un costado, el módulo tiene un SH1106
 
 ## Telemetría
 
-Una línea CSV por paquete, 50 por segundo, a 115200 bps. Al arrancar manda un encabezado con `#`:
+Una línea CSV por paquete, 50 por segundo. Sale por la USART1 (115200 bps, J8) y por el micro USB de la Blue Pill, que aparece en la PC como un puerto COM. Por la USART1 el encabezado con `#` se manda al arrancar; por el USB, cada vez que se abre el puerto:
 
 ```
 t_ms,graves_mV,medios_mV,agudos_mV,graves_dB,medios_dB,agudos_dB,pico_g,pico_m,pico_a,clip,vista,fps,recortes,perdidos

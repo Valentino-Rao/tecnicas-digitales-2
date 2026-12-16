@@ -1,10 +1,3 @@
-/*
- * oled.c - I2C1 por registros (modo rapido 400 kHz) y controlador SSD1306
- * (o SH1106) con un buffer de pantalla en RAM.
- *
- * Todas las esperas tienen tiempo maximo: si el OLED no esta conectado o el
- * bus se traba, el programa sigue andando (sin pantalla) y reintenta.
- */
 #include "oled.h"
 #include "board.h"
 #include "font5x7.h"
@@ -17,12 +10,8 @@ static uint8_t s_fb[OLED_ANCHO * OLED_ALTO / 8];
 static int     s_ok;
 static TickType_t s_reintento;
 
-/* ------------------------------------------------------------------ I2C */
-
 static void i2c_liberar_bus(void)
 {
-    /* Si un esclavo quedo sosteniendo SDA en bajo, 9 pulsos de SCL lo
-     * liberan. PB6/PB7 como salidas de drenaje abierto (0x6). */
     GPIOB->CRL = (GPIOB->CRL & ~(0xFFu << 24)) | (0x6u << 24) | (0x6u << 28);
     GPIOB->BSRR = (1u << 6) | (1u << 7);
     for (int i = 0; i < 9; i++) {
@@ -31,7 +20,6 @@ static void i2c_liberar_bus(void)
         GPIOB->BSRR = (1u << 6);
         for (volatile int d = 0; d < 200; d++) { }
     }
-    /* Condicion de STOP a mano: SDA sube con SCL en alto */
     GPIOB->BRR = (1u << 7);
     for (volatile int d = 0; d < 200; d++) { }
     GPIOB->BSRR = (1u << 7);
@@ -43,14 +31,13 @@ static void i2c_init(void)
     RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;
 
     i2c_liberar_bus();
-    /* PB6/PB7 funcion alternativa, drenaje abierto, 50 MHz (0xF) */
     GPIOB->CRL = (GPIOB->CRL & ~(0xFFu << 24)) | (0xFu << 24) | (0xFu << 28);
 
     I2C1->CR1 = I2C_CR1_SWRST;
     I2C1->CR1 = 0;
-    I2C1->CR2 = 36u;                       /* APB1 = 36 MHz */
-    I2C1->CCR = I2C_CCR_FS | 30u;          /* 36 MHz / (3 * 30) = 400 kHz */
-    I2C1->TRISE = 36u * 300u / 1000u + 1u; /* 300 ns maximo en modo rapido */
+    I2C1->CR2 = 36u;
+    I2C1->CCR = I2C_CCR_FS | 30u;
+    I2C1->TRISE = 36u * 300u / 1000u + 1u;
     I2C1->CR1 = I2C_CR1_PE;
 }
 
@@ -75,8 +62,6 @@ static void i2c_abortar(void)
     i2c_init();
 }
 
-/* Una transaccion: direccion, byte de control (0x00 comandos / 0x40 datos)
- * y 'len' bytes */
 static int i2c_escribir(uint8_t ctrl, const uint8_t *d, uint32_t len)
 {
     uint32_t t = TIMEOUT;
@@ -92,7 +77,7 @@ static int i2c_escribir(uint8_t ctrl, const uint8_t *d, uint32_t len)
     I2C1->DR = (uint8_t)(OLED_I2C_ADDR << 1);
     if (esperar_sr1(I2C_SR1_ADDR)) { i2c_abortar(); return -1; }
     (void)I2C1->SR1;
-    (void)I2C1->SR2;   /* leer SR1 y SR2 borra ADDR */
+    (void)I2C1->SR2;
 
     if (esperar_sr1(I2C_SR1_TXE)) { i2c_abortar(); return -1; }
     I2C1->DR = ctrl;
@@ -105,29 +90,27 @@ static int i2c_escribir(uint8_t ctrl, const uint8_t *d, uint32_t len)
     return 0;
 }
 
-/* ---------------------------------------------------------------- OLED */
-
 static const uint8_t s_init_cmds[] = {
-    0xAE,             /* display apagado */
-    0xD5, 0x80,       /* oscilador */
-    0xA8, 0x3F,       /* 64 filas */
-    0xD3, 0x00,       /* sin corrimiento vertical */
-    0x40,             /* linea de inicio 0 */
+    0xAE,
+    0xD5, 0x80,
+    0xA8, 0x3F,
+    0xD3, 0x00,
+    0x40,
 #ifdef OLED_SH1106
-    0xAD, 0x8B,       /* bomba de carga (SH1106) */
+    0xAD, 0x8B,
 #else
-    0x8D, 0x14,       /* bomba de carga (SSD1306) */
-    0x20, 0x00,       /* direccionamiento horizontal */
+    0x8D, 0x14,
+    0x20, 0x00,
 #endif
-    0xA1,             /* columnas espejadas: el texto queda derecho */
-    0xC8,             /* barrido de filas invertido */
-    0xDA, 0x12,       /* pines COM */
-    0x81, 0xCF,       /* contraste */
-    0xD9, 0xF1,       /* precarga */
-    0xDB, 0x40,       /* VCOMH */
-    0xA4,             /* mostrar la RAM */
-    0xA6,             /* normal (no invertido) */
-    0xAF,             /* display encendido */
+    0xA1,
+    0xC8,
+    0xDA, 0x12,
+    0x81, 0xCF,
+    0xD9, 0xF1,
+    0xDB, 0x40,
+    0xA4,
+    0xA6,
+    0xAF,
 };
 
 int oled_init(void)
@@ -148,7 +131,6 @@ int oled_ok(void)
 void oled_enviar(void)
 {
     if (!s_ok) {
-        /* Reintentar el arranque una vez por segundo */
         if ((xTaskGetTickCount() - s_reintento) > pdMS_TO_TICKS(1000)) {
             s_reintento = xTaskGetTickCount();
             s_ok = (i2c_escribir(0x00, s_init_cmds, sizeof s_init_cmds) == 0);
@@ -158,7 +140,6 @@ void oled_enviar(void)
         }
     }
 #ifdef OLED_SH1106
-    /* SH1106: 132 columnas, se escribe pagina por pagina desde la columna 2 */
     for (uint8_t p = 0; p < OLED_ALTO / 8u; p++) {
         uint8_t cmd[3] = { (uint8_t)(0xB0u | p), 0x02, 0x10 };
         if (i2c_escribir(0x00, cmd, 3) ||
@@ -175,8 +156,6 @@ void oled_enviar(void)
     }
 #endif
 }
-
-/* --------------------------------------------------------------- dibujo */
 
 void oled_limpiar(void)
 {
