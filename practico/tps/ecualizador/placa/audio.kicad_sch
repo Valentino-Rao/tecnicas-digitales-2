@@ -9,7 +9,7 @@
 		(date "2026-11-10")
 		(rev "1.0")
 		(company "UTN FRC - Electrónica Aplicada II / Técnicas Digitales II")
-		(comment 1 "Base: ecualizador de F. Palombo (fpp3/ElectronicaAplicada2, tp4)")
+		(comment 1 "")
 		(comment 2 "Valores simulados en ecualizador/sim (resultados_simulacion.md)")
 		(comment 3 "Potes B100K lineales: sentido horario realza (+15,6 dB), antihorario corta")
 	)
